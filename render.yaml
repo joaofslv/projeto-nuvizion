@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: nuvizion-demo
+    runtime: node
+    plan: free
+    buildCommand: cd backend && npm ci
+    startCommand: cd backend && npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: VIEWER_SECRET
+        generateValue: true
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: VIEWER_EMAILS
+        sync: false
+      - key: DATABASE_URL
+        sync: false

@@ -36,3 +36,18 @@ const options = (list, value) =>
       )
     })
     .join('')
+
+api('session')
+  .then((session) => {
+    if (!session.private) return
+    const logout = document.createElement('form')
+    logout.action = '/sair'
+    logout.method = 'post'
+    logout.onsubmit = () => sessionStorage.removeItem('token')
+    logout.innerHTML = '<button class="soft">Sair da demonstração</button>'
+    const footer =
+      document.querySelector('footer') ||
+      document.body.appendChild(document.createElement('footer'))
+    footer.append(logout)
+  })
+  .catch(() => {})

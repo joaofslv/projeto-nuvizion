@@ -311,3 +311,23 @@ João Gabriel Ferreira Silva
 ## 📄 Licença
 
 A definir conforme o acordo comercial e a titularidade do código. Nenhuma licença de código aberto foi atribuída nesta etapa.
+
+## Demonstração privada no Render
+
+Use um banco Neon separado e vazio com dados de exemplo. Execute
+`psql -X -f database/install.sql` com as variáveis PGHOST, PGDATABASE,
+PGUSER, PGSSLMODE=verify-full e a senha do banco de demonstração.
+Não importe backups de clientes. Use a URL do Neon com SSL em DATABASE_URL.
+
+No Render, use o Blueprint render.yaml a partir da raiz. Configure
+VIEWER_EMAILS com os dois Gmail separados por vírgula. Para obter o endereço
+inicial sem liberar acesso, use temporariamente o valor pendente em
+GOOGLE_CLIENT_ID. O servidor responderá 503 até a configuração estar completa.
+Mantenha a checagem padrão TCP. O Blueprint gera duas chaves distintas.
+
+No Google Cloud, crie um cliente OAuth do tipo aplicativo Web e cadastre a
+origem HTTPS exata do Render sem caminho. Configure os dois usuários de teste
+se usar o modo de teste. Substitua GOOGLE_CLIENT_ID no Render pelo ID do cliente.
+Não inclua segredos ou e-mails no Git. Não publique frontend separadamente.
+A sessão dura quatro horas. O painel ainda exige uma conta administrativa
+separada. Para encerrar a demonstração, suspenda o serviço.

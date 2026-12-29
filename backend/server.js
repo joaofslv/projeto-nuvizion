@@ -9,12 +9,18 @@ const app = express()
 
 const PORT = process.env.PORT || 3000
 
-app.use(
-  cors({
-    origin: ['http://localhost:5500', 'http://127.0.0.1:5500'],
-  }),
-)
+const hosted = process.env.NODE_ENV === 'production' || !!process.env.RENDER
+if (hosted) {
+  app.use(require('./middlewares/private')(process.env))
+  app.get('/api/session', (req, res) => res.json({ private: true }))
+} else
+  app.use(
+    cors({
+      origin: ['http://localhost:5500', 'http://127.0.0.1:5500'],
+    }),
+  )
 
+if (!hosted) app.get('/api/session', (req, res) => res.json({ private: false }))
 app.use(express.json())
 
 app.get('/api/health', (req, res) => {
@@ -41,7 +47,7 @@ app.use((err, req, res, next) => {
   res.status(500).json({ erro: 'Não foi possível concluir. Tente novamente.' })
 })
 if (require.main === module)
-  app.listen(PORT, '127.0.0.1', () =>
-    console.log('Nuvizion em http://127.0.0.1:' + PORT),
+  app.listen(PORT, hosted ? '0.0.0.0' : '127.0.0.1', () =>
+    console.log('Nuvizion na porta ' + PORT),
   )
 module.exports = app
