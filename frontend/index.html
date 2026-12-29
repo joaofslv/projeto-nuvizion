@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nuvizion • Produtos personalizados</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="/assets/icon.svg" />
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="/"
+        ><img
+          src="/assets/logo.svg"
+          alt="Nuvizion — Artes digitais e personalizados"
+      /></a>
+      <nav>
+        <a href="#catalogo">Produtos</a><a href="#como">Como funciona</a
+        ><a href="#galeria">Inspirações</a>
+      </nav>
+      <a class="btn dark" href="#catalogo">Criar meu pedido <span>↗</span></a>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <small><i></i> ARTES DIGITAIS E PERSONALIZADOS</small>
+          <h1>Suas ideias,<br />do <em>seu jeito.</em></h1>
+          <p>
+            Canecas, garrafas, camisetas e peças 3D com a sua cara. Monte seu
+            pedido e peça um orçamento pelo WhatsApp.
+          </p>
+          <a class="btn" href="#catalogo"
+            >Começar a personalizar <span>→</span></a
+          >
+        </div>
+        <div class="scene">
+          <div class="orb"></div>
+          <img
+            id="heroArt"
+            src="/assets/marca.svg"
+            alt="Caneca com logo Nuvizion"
+          /><svg class="badge" viewBox="0 0 120 120">
+            <defs>
+              <path
+                id="round"
+                d="M60,60m-42,0a42,42 0 1,1 84,0a42,42 0 1,1 -84,0"
+              />
+            </defs>
+            <text>
+              <textPath href="#round" textLength="263">
+                FEITO PRA VOCÊ • FEITO PRA VOCÊ •
+              </textPath>
+            </text>
+            <path
+              d="M60 85C-6 39 46 23 60 48C74 23 126 39 60 85"
+              fill="currentColor"
+            />
+          </svg>
+          <strong>✦</strong><strong>✦</strong>
+          <div class="controls">
+            <button aria-label="Anterior">←</button>
+            <div id="dots"></div>
+            <button aria-label="Próximo">→</button>
+          </div>
+        </div>
+      </section>
+      <section id="catalogo">
+        <small>01 / CATÁLOGO</small>
+        <h2>O que vamos criar?</h2>
+        <div class="grid" id="cards">Carregando produtos…</div>
+      </section>
+      <section id="como">
+        <small>02 / COMO FUNCIONA</small>
+        <h2>Da ideia ao orçamento</h2>
+        <div class="grid">
+          <article>
+            <b>01</b>
+            <h3>Escolha seu produto</h3>
+            Veja os modelos e selecione os detalhes.
+          </article>
+          <article>
+            <b>02</b>
+            <h3>Dê o seu toque</h3>
+            Descreva sua ideia ou escolha uma inspiração.
+          </article>
+          <article>
+            <b>03</b>
+            <h3>Converse com a gente</h3>
+            Revise o resumo e envie pelo WhatsApp para combinar valores e prazo.
+          </article>
+        </div>
+      </section>
+      <section id="galeria">
+        <small>03 / INSPIRAÇÕES</small>
+        <h2>Ideias para você</h2>
+        <div id="ideas" class="grid"></div>
+      </section>
+    </main>
+    <footer>
+      <a href="/" class="logo"
+        ><img
+          src="/assets/logo.svg"
+          alt="Nuvizion — Artes digitais e personalizados" /></a
+      ><a id="insta" hidden>Instagram ↗</a
+      ><a href="/admin.html">Área administrativa</a>
+    </footer>
+    <dialog id="wizard">
+      <button class="close" aria-label="Fechar">×</button>
+      <form id="step"></form>
+    </dialog>
+    <script src="/shared.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

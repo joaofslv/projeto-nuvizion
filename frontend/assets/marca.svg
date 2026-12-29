@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-250 -240 500 480"><defs>
+ <linearGradient id="surface"><stop offset="0.0" stop-color="#beb7d4"/><stop offset="0.16666666666666666" stop-color="#f7f6ff"/><stop offset="0.3333333333333333" stop-color="#ffffff"/><stop offset="0.5" stop-color="#fdfbff"/><stop offset="0.6666666666666666" stop-color="#f2eff7"/><stop offset="0.8333333333333334" stop-color="#d8d3e4"/><stop offset="1.0" stop-color="#b8afce"/></linearGradient>
+ <linearGradient id="lip" x2=".2" y2="1"><stop stop-color="#756990"/><stop offset="1" stop-color="#fdfcff"/></linearGradient>
+ <linearGradient id="edge" x2=".6" y2="1"><stop stop-color="white"/><stop offset=".55" stop-color="#ebe8f4"/><stop offset="1" stop-color="#a29ab8"/></linearGradient>
+ <filter id="blur" x="-60%" width="220%" y="-200%" height="500%"><feGaussianBlur stdDeviation="12"/></filter>
+ </defs><ellipse cy="195" rx="127" ry="12" fill="#493367" opacity=".25" filter="url(#blur)"/><g transform="rotate(-12)"><path d="M72 -66C244 -147 242 77 65 97" stroke="#998caf" stroke-width="43" fill="none"/><path d="M72 -72C243 -153 235 69 65 91" stroke="url(#edge)" stroke-width="40" fill="none"/><path d="M90 -84Q184 -123 192 -47" stroke="#fff" stroke-width="5" opacity=".7" fill="none"/>
+<path d="M-192 -135L-180 118Q-178 170 -46 170T88 118L100 -135Z" fill="url(#surface)"/>
+<ellipse cx="-46" cy="-135" rx="146" ry="35" fill="#fff"/>
+<ellipse cx="-46" cy="-135" rx="137" ry="29" fill="url(#lip)"/>
+<circle cx="-48" cy="25" r="111" fill="#222124"/><g transform="translate(-69 -39) scale(.18)"><g fill="#c525f4">
+<path d="M62 116a115 115 0 1 0 106 0v21a96 96 0 1 1-106 0Z"/>
+<path d="M101 234H89L72 197Q69 190 69 182V8a7.5 7.5 0 0 1 15 0V182Q84 192 101 234"/>
+<rect x="146" y="64" width="15" height="26" rx="8"/></g>
+<g fill="#efeff1"><path d="M102 52Q102 42 112 42H118Q128 42 128 52V169Q128 182 141 183L123 234H107L89 183Q102 182 102 169ZM129 234L146 190V110a7.5 7.5 0 0 1 15 0V185Q161 192 158 198L141 234ZM94 244H136L115 291Z"/></g></g><g transform="translate(-128 29) scale(.205)"><g fill="#eeeef0" fill-rule="evenodd"><path d="M0 118V0L73 66V4H98V122L25 56V118ZM123 4H150V70Q150 96 172 96Q194 96 194 70V4H219V71Q219 121 172 121Q123 121 123 71ZM226 4H255L281 66L308 4H335L281 122ZM344 4H371V118H344ZM397 4H487L431 94H487L483 118H387L443 28H392ZM504 4H531V118H504ZM550 61a58 60 0 1 0 116 0a58 60 0 1 0-116 0M578 61a30 35 0 1 0 60 0a30 35 0 1 0-60 0M684 118V0L757 66V4H782V122L709 56V118Z"/></g><text y="159" textLength="782" lengthAdjust="spacingAndGlyphs" font-family="sans-serif" font-weight="bold" font-size="24" fill="white">ARTES DIGITAIS E PERSONALIZADOS</text></g></g></svg>

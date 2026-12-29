@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Painel • Nuvizion</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="/assets/icon.svg" />
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="/"
+        ><img
+          src="/assets/logo.svg"
+          alt="Nuvizion — Artes digitais e personalizados" /></a
+      ><a href="/" id="exit">Ver loja ↗</a>
+    </header>
+    <main class="admin">
+      <nav></nav>
+      <div id="panel">
+        <form>
+          <small>ÁREA ADMINISTRATIVA</small>
+          <h2>Entrar no painel</h2>
+          <label>E-mail<input type="email" name="email" required /></label
+          ><label>Senha<input name="senha" type="password" required /></label
+          ><button>Entrar</button>
+        </form>
+      </div>
+      <p role="alert" class="error"></p>
+    </main>
+    <script src="/shared.js"></script>
+    <script src="/admin.js"></script>
+  </body>
+</html>
