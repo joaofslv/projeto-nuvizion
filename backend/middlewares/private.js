@@ -4,7 +4,7 @@ const { OAuth2Client } = require('google-auth-library')
 
 module.exports = function privateAccess(env, google = new OAuth2Client()) {
   const router = express.Router()
-  const id = env.GOOGLE_CLIENT_ID || ''
+  const id = (env.GOOGLE_CLIENT_ID || '').trim()
   const key = env.VIEWER_SECRET || ''
   const allowed = new Set(
     (env.VIEWER_EMAILS || '')
@@ -12,12 +12,15 @@ module.exports = function privateAccess(env, google = new OAuth2Client()) {
       .split(',')
       .map((v) => v.trim()),
   )
-  const ready =
-    /^[\w-]+\.apps\.googleusercontent\.com$/.test(id) &&
-    key.length >= 32 &&
-    key !== env.JWT_SECRET &&
-    allowed.size === 2 &&
-    [...allowed].every((email) => /^[a-z0-9.]+@gmail\.com$/.test(email))
+  const errors = []
+  if (!/^[\w-]+\.apps\.googleusercontent\.com$/.test(id))
+    errors.push('GOOGLE_CLIENT_ID ausente ou inválido')
+  if (key.trim().length < 32 || key === env.JWT_SECRET)
+    errors.push('VIEWER_SECRET precisa de 32 caracteres ou mais e deve ser diferente de JWT_SECRET')
+  if (allowed.size !== 2 || ![...allowed].every(email => /^[a-z0-9.]+@gmail\.com$/.test(email)))
+    errors.push('VIEWER_EMAILS exige dois Gmail distintos separados por vírgula')
+  const ready = errors.length === 0
+  if (!ready) console.error('[Acesso privado] ' + errors.join(' | '))
   const cookie = '__Host-nuvizion'
   router.use((req, res, next) => {
     res.set('Cache-Control', 'private, no-store')

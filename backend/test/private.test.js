@@ -6,12 +6,12 @@ test('Demonstração privada', async (t) => {
   const app = express()
   const env = {
     VIEWER_SECRET: 'x'.repeat(48),
-    GOOGLE_CLIENT_ID: 'teste.apps.googleusercontent.com',
+    GOOGLE_CLIENT_ID: ' teste.apps.googleusercontent.com ',
     VIEWER_EMAILS: 'a@gmail.com,b@gmail.com',
   }
   const fake = {
     async verifyIdToken({ idToken, audience }) {
-      assert.equal(audience, env.GOOGLE_CLIENT_ID)
+      assert.equal(audience, env.GOOGLE_CLIENT_ID.trim())
       if (idToken === 'bad') throw Error()
       return {
         getPayload: () => ({
