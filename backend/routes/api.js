@@ -151,30 +151,54 @@ api.post('/admin/login', async (req, res) => {
     return res.status(429).json({ erro: 'Aguarde um minuto.' })
   attempts.set(req.ip, [...recent, now])
   const [user] = await rows(
-    'SELECT * FROM administradores WHERE ativo AND lower(email)=lower($1)',
+    'SELECT *, xmin::text AS versao FROM administradores WHERE ativo AND lower(email)=lower($1)',
     [email],
   )
   if (!secret || !user || !(await bcrypt.compare(senha, user.senha_hash)))
     return res.status(401).json({ erro: 'Credenciais inválidas' })
-  res.json({ token: jwt.sign({ id: user.id }, secret, { expiresIn: '4h' }) })
+  res.json({
+    token: jwt.sign({ id: user.id, versao: user.versao }, secret, {
+      expiresIn: '4h',
+    }),
+  })
 })
 api.use('/admin', async (req, res, next) => {
-  let id
+  let claims
   try {
-    id = jwt.verify(
+    claims = jwt.verify(
       (req.headers.authorization || '').replace(/^Bearer /, ''),
       secret,
       { algorithms: ['HS256'] },
-    ).id
+    )
   } catch {
     return res.sendStatus(401)
   }
-  if (
-    !(await rows('SELECT id FROM administradores WHERE ativo AND id=$1', [id]))
-      .length
+  // A versão da linha muda ao trocar a senha e invalida as sessões anteriores.
+  const [admin] = await rows(
+    'SELECT id, senha_hash FROM administradores WHERE ativo AND id=$1 AND xmin::text=$2',
+    [claims.id, claims.versao],
   )
-    return res.sendStatus(401)
+  if (!admin) return res.sendStatus(401)
+  req.admin = admin
   next()
+})
+api.put('/admin/senha', async (req, res) => {
+  const { atual, nova } = req.body || {}
+  valid(
+    text(atual, 72) &&
+      text(nova, 72) &&
+      nova.trim().length >= 12 &&
+      Buffer.byteLength(nova) <= 72 &&
+      nova !== atual,
+  )
+  if (!(await bcrypt.compare(atual, req.admin.senha_hash)))
+    return res.status(403).json({ erro: 'Senha atual incorreta.' })
+  const updated = await rows(
+    'UPDATE administradores SET senha_hash=$1 WHERE id=$2 AND ativo AND senha_hash=$3 RETURNING id',
+    [await bcrypt.hash(nova, 12), req.admin.id, req.admin.senha_hash],
+  )
+  if (!updated.length) return res.sendStatus(401)
+  res.sendStatus(204)
 })
 const fields = {
   categorias: 'nome descricao ativo',

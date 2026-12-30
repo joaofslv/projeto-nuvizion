@@ -8,6 +8,7 @@ const tabs = {
   alternativas: 'Alternativas',
   sugestoes: 'Sugestões',
   configuracao: 'Contatos',
+  senha: 'Alterar senha',
 }
 const schema = {
   categorias: 'nome descricao ativo',
@@ -92,6 +93,29 @@ async function openTab(t) {
   $('nav')
     .querySelectorAll('button')
     .forEach((el) => (el.onclick = () => openTab(el.dataset.key).catch(handle)))
+  if (t === 'senha') {
+    panel.innerHTML = `<form><h2>Alterar senha</h2>
+    <label>Senha atual<input type="password" name="atual" autocomplete="current-password" required></label>
+    <label>Nova senha (mínimo de 12 caracteres)<input type="password" name="nova" minlength="12" autocomplete="new-password" required></label>
+    <label>Confirme a nova senha<input type="password" name="confirmar" autocomplete="new-password" required></label>
+    <button>Salvar e sair de todas as sessões do painel</button></form>`
+    $('form').onsubmit = async (e) => {
+      e.preventDefault()
+      const { atual, nova, confirmar } = Object.fromEntries(
+        new FormData(e.target),
+      )
+      if (nova !== confirmar)
+        return (error.textContent = 'As senhas não coincidem.')
+      try {
+        await api('admin/senha', { atual, nova }, 'PUT')
+        sessionStorage.removeItem('token')
+        location.reload()
+      } catch (e) {
+        handle(e)
+      }
+    }
+    return
+  }
   const items = await api('admin/' + t)
   panel.innerHTML = '<div class="row"><h2>' + tabs[t] + '</h2></div>'
   if (t === 'indicadores') {
