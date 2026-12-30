@@ -81,7 +81,7 @@ Clientes indecisos poderão selecionar opções como “Preciso de sugestões”
 - Validação de campos e revisão do pedido.
 - Geração de resumo personalizado.
 - Integração com WhatsApp e Instagram.
-- Envio de arquivos de referência em uma etapa posterior.
+- Até três imagens de referência por pedido, com prévia e remoção antes da confirmação.
 
 ### Área administrativa
 
@@ -214,7 +214,7 @@ const url = `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`;
 window.location.href = url;
 ```
 
-O cliente deverá confirmar o envio no WhatsApp. O link não envia mensagens automaticamente nem anexa arquivos. Imagens e arquivos poderão ser enviados pelo próprio cliente na conversa ou por um mecanismo de upload futuro com controle de acesso.
+O cliente deverá confirmar o envio no WhatsApp. O link não envia mensagens automaticamente nem anexa arquivos. O painel mostra os anexos do pedido. O resumo enviado ao WhatsApp informa a quantidade de imagens.
 
 ## 🔒 Segurança e privacidade
 
@@ -224,7 +224,7 @@ O cliente deverá confirmar o envio no WhatsApp. O link não envia mensagens aut
 - Variáveis de ambiente fora do repositório.
 - HTTPS em produção e configuração restritiva de CORS.
 - Coleta mínima de dados pessoais, aviso de privacidade e definição de retenção conforme a LGPD.
-- Validação de tipo e tamanho de arquivos, caso uploads sejam implementados.
+- Validação de tipo e tamanho de arquivos, antes da gravação de imagens.
 - Não armazenar dados de pagamento na versão inicial.
 
 ## 📊 Indicadores de desempenho
@@ -266,7 +266,7 @@ Um clique no WhatsApp não comprova o envio da mensagem nem a realização de um
 - [ ] Assistente de personalização com inteligência artificial.
 - [ ] Sugestões de produtos e artes baseadas na descrição do cliente.
 - [ ] Geração de prévias conceituais de personalização.
-- [ ] Upload de referências e arquivos 3D.
+- [ ] Upload de arquivos 3D.
 - [ ] Orçamentos estimados conforme regras comerciais.
 - [ ] Avaliar evolução para e-commerce ou SaaS multiempresa.
 
@@ -298,7 +298,7 @@ npm start
 
 Em Contatos, configure WhatsApp com país e DDD, apenas dígitos, e Instagram sem @. O envio é manual. Use URLs HTTPS para imagens. Para condições, cadastre uma pergunta de escolha, suas alternativas e uma pergunta posterior associada à alternativa. Para retirar itens do catálogo, desmarque Ativo.
 
-Antes de publicar, revise HTTPS, permissões, limites contra abuso, informações de privacidade e política de retenção. No protótipo, pedidos e eventos ficam no banco até exclusão manual. As etapas registram sessões únicas por abertura do funil. O tempo médio vai da abertura à confirmação. Cliques não confirmam envio. Arquivos são compartilhados pelo WhatsApp. IA, upload direto, preços automáticos e vendas online continuam no roteiro futuro.
+Antes de publicar, revise HTTPS, permissões, limites contra abuso, informações de privacidade e política de retenção. No protótipo, pedidos e eventos ficam no banco até exclusão manual. As etapas registram sessões únicas por abertura do funil. O tempo médio vai da abertura à confirmação. Cliques não confirmam envio. IA, envio de arquivos 3D, preços automáticos e vendas online continuam no roteiro futuro.
 
 ## 📈 Resultados esperados
 
@@ -331,3 +331,10 @@ se usar o modo de teste. Substitua GOOGLE_CLIENT_ID no Render pelo ID do cliente
 Não inclua segredos ou e-mails no Git. Não publique frontend separadamente.
 A sessão dura quatro horas. O painel ainda exige uma conta administrativa
 separada. Para encerrar a demonstração, suspenda o serviço.
+
+
+## Anexos da personalização
+
+Na etapa de arte, o cliente pode selecionar até três imagens estáticas JPG, PNG ou WebP, de até 5 MiB e 25 megapixels cada. Basta uma imagem ou uma descrição. Ao confirmar, o servidor grava imagens e pedido juntos. Os originais preservam metadados, inclusive localização quando presente.
+
+O servidor executa a migração idempotente `database/migrations/003_anexos.sql` na inicialização. O banco precisa ter a estrutura inicial instalada e permitir a criação da tabela e do índice. No painel, abra **Solicitações** para visualizar as miniaturas e baixar os originais. A exclusão do registro do pedido no banco remove os anexos. Monitore a cota do PostgreSQL, pois cada pedido pode adicionar até 15 MiB mais as miniaturas.

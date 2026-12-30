@@ -169,7 +169,7 @@ function summary() {
   return lines
     .concat([
       'Arte: ' + d.tipo_arte,
-      'Detalhes: ' + d.descricao,
+      'Detalhes: ' + (d.descricao.trim() || 'Ver imagens anexadas.'),
       'Quantidade: ' + d.quantidade,
       'Orçamento: ' + d.orcamento,
       'Prazo: ' +
@@ -271,10 +271,15 @@ function render() {
         'descricao',
         'Texto, arte ou referência',
         null,
-        true,
+        false,
         'textarea',
         'placeholder="Ex.: Ana em letras lilás com pequenas flores"',
-      ) + '<p>Envie fotos e arquivos na conversa pelo WhatsApp.</p>'
+      ) +
+      `<label class="upload">Anexar logo, foto ou inspiração
+      <span>Até 3 imagens JPG, PNG ou WebP de 5 MB cada e até 25 MP.</span>
+      <input type="file" id="files" multiple accept="image/png,image/jpeg,image/webp"></label>
+      <div id="images" class="attachments"></div>
+      <p>As imagens serão enviadas ao painel da equipe ao confirmar o pedido. O WhatsApp recebe apenas o resumo.</p>`
   }
   if (n === 4)
     html =
@@ -299,7 +304,7 @@ function render() {
     html =
       '<pre>' +
       esc(summary()) +
-      '</pre><p>Ao confirmar, suas escolhas ficarão registradas para preparar o orçamento. Evite dados pessoais. Valores e prazo dependem de avaliação. Você decide se envia a mensagem no WhatsApp.</p>'
+      '</pre><div id="images" class="attachments"></div><p>Ao confirmar, suas escolhas ficarão registradas para preparar o orçamento. Evite dados pessoais. Valores e prazo dependem de avaliação. Você decide se envia a mensagem no WhatsApp.</p>'
   form.innerHTML =
     '<small>' +
     esc(p.nome) +
@@ -316,6 +321,7 @@ function render() {
     '</button><button type="submit">' +
     (n === 5 ? 'Confirmar pedido' : 'Continuar →') +
     '</button></div>'
+  if (n === 3 || n === 5) showImages()
   $('#back').onclick = () => {
     save()
     if (n === 1) {
@@ -346,8 +352,9 @@ form.onchange = (e) => {
 form.onsubmit = async (e) => {
   e.preventDefault()
   save()
-  if (n === 3 && !d.descricao.trim()) {
-    $('.error').textContent = 'Escreva uma ideia ou escolha uma sugestão.'
+  if (n === 3 && !d.descricao.trim() && !images.length) {
+    $('.error').textContent =
+      'Descreva sua ideia, escolha uma sugestão ou anexe uma imagem.'
     return
   }
   if (n < 5) {
@@ -358,12 +365,22 @@ form.onsubmit = async (e) => {
   const btn = form.querySelector('[type=submit]')
   btn.disabled = true
   try {
-    const r = await api('solicitacoes', {
+    const pedido = {
       ...d,
+      descricao: d.descricao.trim(),
       respostas: Object.fromEntries(
         questions().map((q) => [q.id, d['q' + q.id]]),
       ),
-    })
+    }
+    const body = new FormData()
+    body.append('pedido', JSON.stringify(pedido))
+    for (const { file } of images) body.append('anexos', file)
+    const session = d.sessao
+    btn.textContent = 'Enviando…'
+    $('#back').disabled = true
+    const r = await api('solicitacoes', images.length ? body : pedido)
+    if (d.sessao !== session) return
+    clearImages()
     track(6)
     form.innerHTML =
       '<small>SOLICITAÇÃO #' +
@@ -386,7 +403,69 @@ form.onsubmit = async (e) => {
     }
     wizard.scrollTop = 0
   } catch (err) {
+    if (!btn.isConnected) return
     $('.error').textContent = err.message
+    btn.textContent = 'Confirmar pedido'
+    $('#back').disabled = false
     btn.disabled = false
+  }
+}
+
+const images = []
+function clearImages() {
+  for (const item of images) URL.revokeObjectURL(item.url)
+  images.length = 0
+}
+wizard.addEventListener('close', clearImages)
+function showImages() {
+  const container = $('#images')
+  container.replaceChildren()
+  images.forEach(({ file, url }, index) => {
+    const tile = document.createElement('figure')
+    tile.innerHTML = '<img alt="Prévia"><figcaption></figcaption>'
+    tile.querySelector('img').src = url
+    tile.querySelector('figcaption').textContent = file.name
+    if (n === 3) {
+      const remove = document.createElement('button')
+      remove.type = 'button'
+      remove.textContent = 'Remover'
+      remove.onclick = () => {
+        URL.revokeObjectURL(url)
+        images.splice(index, 1)
+        showImages()
+        $('.error').textContent = ''
+      }
+      tile.append(remove)
+    }
+    container.append(tile)
+  })
+  if (n === 3) {
+    const picker = $('#files')
+    picker.disabled = images.length === 3
+    picker.onchange = () => {
+      const files = Array.from(picker.files)
+      picker.value = ''
+      const error = $('.error')
+      if (files.length + images.length > 3) {
+        error.textContent = 'Selecione no máximo 3 imagens no total.'
+        return
+      }
+      if (
+        files.some(
+          (f) =>
+            !['image/jpeg', 'image/png', 'image/webp'].includes(f.type) ||
+            f.size > 5242880 ||
+            !f.size,
+        )
+      ) {
+        error.textContent =
+          'Selecione imagens JPG, PNG ou WebP de até 5 MB cada.'
+        return
+      }
+      for (const file of files)
+        images.push({ file, url: URL.createObjectURL(file) })
+      error.textContent = ''
+      showImages()
+    }
   }
 }

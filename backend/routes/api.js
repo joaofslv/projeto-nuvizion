@@ -63,84 +63,98 @@ api.post('/eventos', async ({ body: b }, res) => {
   )
   res.sendStatus(204)
 })
-api.post('/solicitacoes', async ({ body: b }, res) => {
-  valid(
-    b?.sessao &&
-      text(b.finalidade, 100) &&
-      text(b.tipo_arte, 100) &&
-      text(b.descricao, 1500) &&
-      positive(b.quantidade) &&
-      text(b.orcamento, 100),
-  )
-  const result = await transaction(async (db) => {
-    const p = await detail(b.produto_id, db)
-    valid(p)
-    const m = p.modelos.find((x) => x.id === +b.modelo_id)
-    valid(!b.modelo_id || m)
-    const answers = [],
-      seen = new Set()
-    const lines = [
-      'Olá! Gostaria de solicitar um orçamento.',
-      'Produto: ' + p.nome,
-      'Finalidade: ' + b.finalidade,
-      'Modelo: ' + (m?.nome || 'A definir'),
-    ]
-    for (const q of p.perguntas) {
-      if (q.exibir_se_alternativa_id && !seen.has(q.exibir_se_alternativa_id))
-        continue
-      const v = b.respostas?.[q.id]
-      if (!v) {
-        valid(!q.obrigatoria)
-        continue
-      }
-      valid(text(v, 300))
-      const a =
-        q.tipo === 'escolha' ? q.alternativas.find((a) => a.id === +v) : null
-      if (q.tipo === 'escolha') {
-        valid(a)
-        seen.add(a.id)
-      }
-      if (q.tipo === 'numero') valid(Number.isFinite(Number(v)))
-      if (q.tipo === 'data')
-        valid(/^\d{4}-\d\d-\d\d$/.test(v) && Number.isFinite(Date.parse(v)))
-      answers.push([q.id, a?.id, a ? null : v])
-      lines.push(q.enunciado + ': ' + (a?.rotulo || v))
-    }
-    lines.push(
-      'Arte: ' + b.tipo_arte,
-      'Detalhes: ' + b.descricao,
-      'Quantidade: ' + b.quantidade,
-      'Orçamento: ' + b.orcamento,
-      'Prazo: ' +
-        (b.prazo ? b.prazo.split('-').reverse().join('/') : 'A combinar'),
+api.post(
+  '/solicitacoes',
+  require('../middlewares/anexos'),
+  async ({ body: b, anexos }, res) => {
+    if (anexos.length && b && !b.descricao)
+      b.descricao = 'Ver imagens anexadas.'
+    valid(
+      b?.sessao &&
+        text(b.finalidade, 100) &&
+        text(b.tipo_arte, 100) &&
+        text(b.descricao, 1500) &&
+        positive(b.quantidade) &&
+        text(b.orcamento, 100),
     )
-    const [order] = await rows(
-      'INSERT INTO solicitacoes(sessao,categoria_id,produto_id,modelo_id,finalidade,tipo_arte,descricao,quantidade,orcamento,prazo,resumo) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id,resumo',
-      [
-        b.sessao,
-        p.categoria_id,
-        p.id,
-        m?.id,
-        b.finalidade,
-        b.tipo_arte,
-        b.descricao,
-        b.quantidade,
-        b.orcamento,
-        b.prazo || null,
-        lines.join('\n'),
-      ],
-      db,
-    )
-    for (const [qid, aid, v] of answers)
-      await rows(
-        'INSERT INTO respostas(solicitacao_id,produto_id,pergunta_id,alternativa_id,valor) VALUES($1,$2,$3,$4,$5)',
-        [order.id, p.id, qid, aid, v],
+    const result = await transaction(async (db) => {
+      const p = await detail(b.produto_id, db)
+      valid(p)
+      const m = p.modelos.find((x) => x.id === +b.modelo_id)
+      valid(!b.modelo_id || m)
+      const answers = [],
+        seen = new Set()
+      const lines = [
+        'Olá! Gostaria de solicitar um orçamento.',
+        'Produto: ' + p.nome,
+        'Finalidade: ' + b.finalidade,
+        'Modelo: ' + (m?.nome || 'A definir'),
+      ]
+      for (const q of p.perguntas) {
+        if (q.exibir_se_alternativa_id && !seen.has(q.exibir_se_alternativa_id))
+          continue
+        const v = b.respostas?.[q.id]
+        if (!v) {
+          valid(!q.obrigatoria)
+          continue
+        }
+        valid(text(v, 300))
+        const a =
+          q.tipo === 'escolha' ? q.alternativas.find((a) => a.id === +v) : null
+        if (q.tipo === 'escolha') {
+          valid(a)
+          seen.add(a.id)
+        }
+        if (q.tipo === 'numero') valid(Number.isFinite(Number(v)))
+        if (q.tipo === 'data')
+          valid(/^\d{4}-\d\d-\d\d$/.test(v) && Number.isFinite(Date.parse(v)))
+        answers.push([q.id, a?.id, a ? null : v])
+        lines.push(q.enunciado + ': ' + (a?.rotulo || v))
+      }
+      lines.push(
+        'Arte: ' + b.tipo_arte,
+        'Detalhes: ' + b.descricao,
+        'Quantidade: ' + b.quantidade,
+        'Orçamento: ' + b.orcamento,
+        'Prazo: ' +
+          (b.prazo ? b.prazo.split('-').reverse().join('/') : 'A combinar'),
+      )
+      if (anexos.length)
+        lines.push('Imagens anexadas no site: ' + anexos.length)
+      const [order] = await rows(
+        'INSERT INTO solicitacoes(sessao,categoria_id,produto_id,modelo_id,finalidade,tipo_arte,descricao,quantidade,orcamento,prazo,resumo) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id,resumo',
+        [
+          b.sessao,
+          p.categoria_id,
+          p.id,
+          m?.id,
+          b.finalidade,
+          b.tipo_arte,
+          b.descricao,
+          b.quantidade,
+          b.orcamento,
+          b.prazo || null,
+          lines.join('\n'),
+        ],
         db,
       )
-    return order
-  })
-  res.status(201).json(result)
-})
+      for (const [qid, aid, v] of answers)
+        await rows(
+          'INSERT INTO respostas(solicitacao_id,produto_id,pergunta_id,alternativa_id,valor) VALUES($1,$2,$3,$4,$5)',
+          [order.id, p.id, qid, aid, v],
+          db,
+        )
+      for (const a of anexos)
+        await rows(
+          'INSERT INTO anexos(solicitacao_id,nome,tipo,original,miniatura) VALUES($1,$2,$3,$4,$5)',
+          [order.id, a.nome, a.tipo, a.original, a.miniatura],
+          db,
+        )
+      return order
+    })
+    res.status(201).json(result)
+  },
+)
 const attempts = new Map()
 api.post('/admin/login', async (req, res) => {
   const { email, senha } = req.body || {}
@@ -226,6 +240,29 @@ api.get('/admin/indicadores', async (req, res) =>
     )[0].media,
   }),
 )
+api.get('/admin/anexos/:id', async (req, res) => {
+  valid(positive(req.params.id))
+  const original = req.query.original === '1'
+  const [file] = await rows(
+    'SELECT tipo, ' +
+      (original ? 'original' : 'miniatura') +
+      ' AS imagem FROM anexos WHERE id=$1',
+    [req.params.id],
+  )
+  if (!file) return res.sendStatus(404)
+  res.set({
+    'Cache-Control': 'private, no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Disposition': original ? 'attachment' : 'inline',
+  })
+  res.type(original ? file.tipo : 'image/webp').send(file.imagem)
+})
+api.get('/admin/solicitacoes', async (req, res) => {
+  res.json(
+    await rows(`SELECT s.*, COALESCE((SELECT json_agg(json_build_object('id',a.id,'nome',a.nome) ORDER BY a.id)
+    FROM anexos a WHERE a.solicitacao_id=s.id),'[]') AS anexos FROM solicitacoes s ORDER BY s.id DESC`),
+  )
+})
 api.use('/admin/:table', (req, res, next) => {
   const t = req.params.table
   if (!Object.hasOwn(fields, t)) return res.sendStatus(404)

@@ -5,10 +5,12 @@ async function api(path, body, method = body ? 'POST' : 'GET') {
   const r = await fetch('/api/' + path, {
     method,
     headers: {
-      'Content-Type': 'application/json',
+      ...(body instanceof FormData
+        ? {}
+        : { 'Content-Type': 'application/json' }),
       Authorization: 'Bearer ' + (sessionStorage.token || ''),
     },
-    body: JSON.stringify(body),
+    body: body instanceof FormData ? body : JSON.stringify(body),
   })
   if (r.status === 204) return
   const data = await r.json().catch(() => null)

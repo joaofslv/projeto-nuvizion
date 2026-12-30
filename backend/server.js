@@ -46,8 +46,20 @@ app.use((err, req, res, next) => {
   console.error(err.code || err.message)
   res.status(500).json({ erro: 'Não foi possível concluir. Tente novamente.' })
 })
-if (require.main === module)
+async function start() {
+  // Cria a estrutura de anexos no banco configurado para este ambiente.
+  const migration = require('path').join(
+    __dirname,
+    '../database/migrations/003_anexos.sql',
+  )
+  await require('./db').query(require('fs').readFileSync(migration, 'utf8'))
   app.listen(PORT, hosted ? '0.0.0.0' : '127.0.0.1', () =>
     console.log('Nuvizion na porta ' + PORT),
   )
+}
+if (require.main === module)
+  start().catch((err) => {
+    console.error('Falha ao preparar banco de dados', err.code)
+    process.exit(1)
+  })
 module.exports = app

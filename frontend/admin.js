@@ -169,6 +169,7 @@ async function openTab(t) {
       (x.ordem ? ' · Ordem ' + x.ordem : '') +
       (x.resumo ? '<pre>' + esc(x.resumo) + '</pre>' : '')
     item.querySelector('button').onclick = () => edit(t, x).catch(handle)
+    if (x.anexos?.length) showAttachments(item, x.anexos)
     panel.append(item)
   }
 }
@@ -272,4 +273,50 @@ if (sessionStorage.token) {
   $('#exit').textContent = 'Sair'
   $('#exit').onclick = () => sessionStorage.removeItem('token')
   openTab('indicadores').catch(handle)
+}
+
+async function attachment(id, original = false) {
+  const r = await fetch(
+    '/api/admin/anexos/' + id + (original ? '?original=1' : ''),
+    {
+      headers: { Authorization: 'Bearer ' + sessionStorage.token },
+    },
+  )
+  if (!r.ok) throw Error('Não foi possível abrir o anexo. Confira sua sessão.')
+  return URL.createObjectURL(await r.blob())
+}
+function showAttachments(item, attachments) {
+  const group = document.createElement('div')
+  group.className = 'attachments'
+  item.insertAdjacentHTML('beforeend', '<h3>Imagens do pedido</h3>')
+  item.append(group)
+  for (const file of attachments) {
+    const tile = document.createElement('figure')
+    tile.innerHTML =
+      '<img alt="Referência do cliente"><figcaption></figcaption><button class="soft">Baixar original</button>'
+    tile.querySelector('figcaption').textContent = file.nome
+    const img = tile.querySelector('img')
+    attachment(file.id)
+      .then((url) => {
+        img.onload = img.onerror = () => URL.revokeObjectURL(url)
+        img.src = url
+      })
+      .catch(handle)
+    const button = tile.querySelector('button')
+    button.onclick = async () => {
+      button.disabled = true
+      try {
+        const a = document.createElement('a')
+        a.href = await attachment(file.id, true)
+        a.download = file.nome
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+      } catch (e) {
+        handle(e)
+      } finally {
+        button.disabled = false
+      }
+    }
+    group.append(tile)
+  }
 }
