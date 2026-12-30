@@ -1,0 +1,41 @@
+name: nuvizion
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: nuvizion
+      POSTGRES_USER: nuvizion
+      POSTGRES_PASSWORD: ${NUVIZION_DB_PASSWORD:?Execute sh docker/configurar.sh}
+    volumes:
+      - dados:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./database:/setup:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "nuvizion", "-d", "nuvizion"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${NUVIZION_PORT:-3001}:3000"
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: nuvizion
+      DB_USER: nuvizion
+      DB_PASSWORD: ${NUVIZION_DB_PASSWORD:?Execute sh docker/configurar.sh}
+      JWT_SECRET: ${NUVIZION_JWT_SECRET:?Execute sh docker/configurar.sh}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/produtos').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      start_period: 10s
+      start_interval: 2s
+      timeout: 5s
+      retries: 4
+volumes:
+  dados:

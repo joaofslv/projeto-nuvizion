@@ -1,0 +1,1 @@
+\ir /setup/install.sql

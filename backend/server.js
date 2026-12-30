@@ -53,7 +53,7 @@ async function start() {
     '../database/migrations/003_anexos.sql',
   )
   await require('./db').query(require('fs').readFileSync(migration, 'utf8'))
-  app.listen(PORT, hosted ? '0.0.0.0' : '127.0.0.1', () =>
+  app.listen(PORT, hosted ? '0.0.0.0' : process.env.HOST || '127.0.0.1', () =>
     console.log('Nuvizion na porta ' + PORT),
   )
 }

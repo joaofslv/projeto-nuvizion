@@ -272,7 +272,39 @@ Um clique no WhatsApp não comprova o envio da mensagem nem a realização de um
 
 A integração com IA é opcional e dependerá de avaliação de custos, privacidade e viabilidade. Prévias geradas não substituem a aprovação técnica da arte.
 
-## Execução local
+## Execução local com Docker
+
+Use Docker Engine com Compose v2.20.2 ou mais recente e OpenSSL. No terminal, na raiz do projeto, faça a primeira configuração e inicie os serviços.
+
+```bash
+sh docker/configurar.sh
+docker compose up -d --build --wait
+```
+
+Abra [a loja](http://127.0.0.1:3001) ou [o painel](http://127.0.0.1:3001/admin.html). O serviço `app` usa Node.js 24 e serve a interface e a API. O serviço `db` usa PostgreSQL 16 na rede interna. A loja local dispensa o login Google e só está publicada no endereço de loopback. Mantenha essa configuração para desenvolvimento local.
+
+O script cria um `.env` privado na raiz com chaves aleatórias e a porta local. Guarde esse arquivo enquanto usar o volume. O Compose não usa o `backend/.env` nem conecta ao Neon. Para trocar a porta, altere `NUVIZION_PORT` no arquivo da raiz e execute `docker compose up -d`.
+
+O volume `nuvizion_dados` guarda pedidos, anexos e contas mesmo após parar ou recriar os contêineres. Na primeira inicialização, o PostgreSQL executa `database/install.sql` e carrega o catálogo de exemplo. As contas do ambiente online ficam separadas. Para criar um administrador local, use Bash e substitua o e-mail abaixo.
+
+```bash
+read -rs -p "Senha do painel (mínimo de 12 caracteres): " senha
+printf '%s' "$senha" | docker compose exec -T app node admin.js admin@example.com
+unset senha
+```
+
+| Tarefa | Comando |
+| --- | --- |
+| Iniciar novamente | `docker compose up -d --wait` |
+| Atualizar após editar o código | `docker compose up -d --build --wait` |
+| Verificar serviços | `docker compose ps` |
+| Acompanhar logs | `docker compose logs -f app` |
+| Rodar testes | `docker compose exec app npm test` |
+| Parar e preservar os dados | `docker compose down` |
+
+Evite `docker compose down -v` se precisar dos dados locais. A opção `-v` apaga o volume do banco.
+
+## Execução local sem Docker
 
 Para o banco já migrado, execute `cd backend && npm run dev` na raiz do projeto. Abra http://127.0.0.1:3000 e /admin.html para o painel. A verificação de saúde está em /api/health. O Express serve as duas interfaces.
 
